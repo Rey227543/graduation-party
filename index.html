@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graduation Party Invite</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #f0f2f5 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 450px;
+            width: 90%;
+            transition: all 0.3s ease;
+        }
+        h1 { color: #333; margin-bottom: 10px; }
+        .emoji-display { font-size: 80px; margin: 20px 0; min-height: 100px; }
+        
+        .btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: 0.2s;
+        }
+        .btn-accept { background-color: #ff4d6d; color: white; }
+        .btn-decline { background-color: #e0e0e0; color: #555; }
+        .btn-submit { background-color: #333; color: white; width: 80%; margin-top: 15px; }
+        .btn:hover { transform: scale(1.05); filter: brightness(0.9); }
+
+        #reason-section {
+            margin-top: 20px;
+            display: none;
+        }
+        input {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            width: 80%;
+            font-size: 14px;
+        }
+        #success-message { display: none; font-weight: bold; color: #ff4d6d; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div id="main-content">
+            <h1>🎓 Graduation Party!</h1>
+            <p id="prompt-text">I'm graduating! It wouldn't be the same without you. Coming?</p>
+            
+            <div id="button-group">
+                <button class="btn btn-accept" onclick="submitRSVP('Yes')">Yes, I'm in!</button>
+                <button class="btn btn-decline" onclick="showReason()">No, I can't</button>
+            </div>
+        </div>
+
+        <div id="emoji-box" class="emoji-display">🎓</div>
+
+        <form id="rsvp-form" action="https://formspree.io/f/mgolrogp" method="POST" style="display:none;">
+            <input type="hidden" name="Attending" id="form-attendance">
+            <input type="text" name="Reason" id="form-reason">
+        </form>
+
+        <div id="reason-section">
+            <p><strong>Why not? 🥺</strong></p>
+            <input type="text" id="reason-input" placeholder="Give me a good excuse...">
+            <button class="btn btn-submit" onclick="submitRSVP('No')">Send Excuse</button>
+        </div>
+
+        <div id="success-message">
+            <h2>See you there! 🎉</h2>
+        </div>
+    </div>
+
+    <script>
+        function showReason() {
+            document.getElementById('emoji-box').innerHTML = '😢';
+            document.getElementById('reason-section').style.display = 'block';
+            document.getElementById('button-group').style.display = 'none';
+        }
+
+        async function submitRSVP(status) {
+            const form = document.getElementById('rsvp-form');
+            const reasonInput = document.getElementById('reason-input').value;
+            
+            // Fill the hidden form fields
+            document.getElementById('form-attendance').value = status;
+            document.getElementById('form-reason').value = status === 'Yes' ? 'N/A' : reasonInput;
+
+            if (status === 'Yes') {
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+                document.getElementById('emoji-box').innerHTML = '🥳';
+            }
+
+            // UI Changes
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('reason-section').style.display = 'none';
+            document.getElementById('success-message').style.display = 'block';
+            document.getElementById('success-message').innerHTML = status === 'Yes' 
+                ? "<h2>Yay! Your seat  is reserved! 🎉</h2>" 
+                : "<h2>Got it. You'll be missed! 💔</h2>";
+
+            // Submit the form data to Formspree via AJAX
+            const data = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                body: data,
+                headers: { 'Accept': 'application/json' }
+            });
+        }
+    </script>
+</body>
+</html>
